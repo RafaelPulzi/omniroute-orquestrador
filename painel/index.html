@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel OmniRoute</title>
+<script src="/static/marked.min.js"></script>
+<link rel="stylesheet" href="/static/cm-bundle.css">
+<script src="/static/cm-bundle.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1b1f24; --muted:#5d6672; --line:#e3e6ea; --soft:#f0f2f5;
+  --accent:#2f6fde; --accent-soft:#e6eefc; --ok:#1f8a4c; --ok-soft:#e3f4ea; --warn:#b26b00; --warn-soft:#fdf1dc;
+  --bad:#c23b32; --bad-soft:#fbe6e4; --radius:10px; --mono:ui-monospace,Consolas,"Cascadia Mono",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171b; --card:#1c2026; --ink:#e7eaee; --muted:#98a2ae; --line:#2c323a; --soft:#232830;
+    --accent:#6b9cff; --accent-soft:#1f2b44; --ok:#4cc07f; --ok-soft:#173326; --warn:#e8a63a; --warn-soft:#3a2c12;
+    --bad:#ff7a70; --bad-soft:#3c1d1b; }
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+nav{width:212px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh}
+nav h1{font-size:15px;margin:0 8px 18px;letter-spacing:.2px}
+nav h1 small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+nav a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;margin-bottom:2px}
+nav a:hover{background:var(--soft)} nav a.ativo{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .dot{margin-left:auto}
+main{flex:1;padding:24px 32px 60px;max-width:1280px;min-width:0}
+h2{font-size:20px;margin:0 0 4px} .sub{color:var(--muted);margin:0 0 20px}
+h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;gap:14px} .g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.card .v{font-size:22px;font-weight:600;margin:4px 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--accent)} .btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.s{padding:4px 8px;font-size:12px} .btn:disabled{opacity:.5;cursor:default}
+.btn.bad{color:var(--bad)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--muted)}
+.ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)} .dot.warn{background:var(--warn)}
+.alerta{background:var(--warn-soft);color:var(--ink);border:1px solid var(--warn);border-radius:var(--radius);padding:10px 14px;margin-bottom:10px}
+.alerta.bad{background:var(--bad-soft);border-color:var(--bad)}
+table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+pre,code{font-family:var(--mono);font-size:12.5px} pre{background:var(--soft);padding:10px;border-radius:8px;overflow:auto;white-space:pre-wrap;margin:0}
+.split{display:grid;grid-template-columns:240px 1fr;gap:14px;align-items:start}
+.lista{max-height:72vh;overflow:auto;padding:6px}
+.lista button{display:flex;width:100%;text-align:left;gap:8px;align-items:center;border:0;background:none;color:var(--ink);padding:7px 8px;border-radius:7px;cursor:pointer;font:inherit}
+.lista button:hover{background:var(--soft)} .lista button.ativo{background:var(--accent-soft);color:var(--accent)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:0;background:none;color:var(--muted);padding:8px 10px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+.tabs button.ativo{color:var(--accent);border-color:var(--accent);font-weight:600}
+.md{line-height:1.6} .md h1{font-size:19px} .md h2{font-size:17px} .md h3{font-size:15px}
+.md table{margin:8px 0} .md code{background:var(--soft);padding:1px 4px;border-radius:4px} .md pre code{background:none;padding:0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:100%}
+textarea{font-family:var(--mono);font-size:12.5px;min-height:90px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.combo{cursor:pointer} .combo:hover{border-color:var(--accent)}
+.cadeia{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px} .cadeia span{font-family:var(--mono);font-size:11.5px;background:var(--soft);padding:2px 6px;border-radius:5px}
+.passo{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:var(--soft)}
+.passo .row input{flex:1}
+.mat td{text-align:center;padding:4px} .mat td:first-child{text-align:left;font-family:var(--mono);font-size:12px}
+.cel{width:22px;height:18px;border-radius:4px;display:inline-block}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;opacity:0;transition:.2s;max-width:420px}
+.toast.on{opacity:1}
+.vazio{color:var(--muted);padding:20px;text-align:center}
+details summary{cursor:pointer;color:var(--muted)}
+.hide{display:none}
+main.largo{max-width:none}
+.lc-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.lc-top input{max-width:300px}
+.lc-grid{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
+@media (max-width:1250px){.lc-grid{grid-template-columns:200px minmax(0,1fr)}.lc-grid>.lc-ed{grid-column:1/-1}}
+.lc-item{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px;border-radius:7px;cursor:pointer;font:inherit}
+.lc-item:hover{background:var(--soft)} .lc-item.ativo{background:var(--accent-soft)}
+.lc-item small{color:var(--muted);display:block;font-size:11.5px}
+.dif-Easy{color:#1f9d6b} .dif-Medium{color:#c98a00} .dif-Hard{color:#d1453b}
+.lc-enun{width:100%;height:62vh;border:0;border-radius:8px;background:var(--card)}
+.CodeMirror{height:430px;border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:13px}
+.lc-res{margin-top:10px}
+.lc-caso{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.lc-caso pre{margin:4px 0}
+.lc-status{font-size:18px;font-weight:700}
+.modal-fundo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:560px;width:92%;max-height:90vh;overflow:auto}
+.modal ol{padding-left:18px;margin:6px 0} .modal li{margin:3px 0}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px}
+
+</style>
+</head>
+<body>
+<nav>
+  <h1>Painel OmniRoute<small id="relogio"></small></h1>
+  <a href="#inicio" data-v="inicio">Início <span class="dot" id="dot-omni"></span></a>
+  <a href="#relatorios" data-v="relatorios">Relatórios</a>
+  <a href="#conteudo" data-v="conteudo">Conteúdo: postar?</a>
+  <a href="#carreira" data-v="carreira">Carreira</a>
+  <a href="#sessoes" data-v="sessoes">Sessões (modelos)</a>
+  <a href="#leetcode" data-v="leetcode">LeetCode</a>
+  <a href="#agendador" data-v="agendador">Prompts do agendador</a>
+  <a href="#saude" data-v="saude">Saúde e testes</a>
+  <a href="#historico" data-v="historico">Histórico de alterações</a>
+</nav>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = s => window.marked ? marked.parse(String(s || "")) : `<pre>${esc(s)}</pre>`;
+const api = async (url, opts = {}) => {
+  const r = await fetch(url, {headers: {"Content-Type": "application/json"}, ...opts,
+                              body: opts.body ? JSON.stringify(opts.body) : undefined});
+  const j = await r.json().catch(() => ({erro: "resposta inválida"}));
+  if (!r.ok && !j.erro) j.erro = "HTTP " + r.status;
+  return j;
+};
+const toast = (t, ms = 3500) => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), ms); };
+const DIAS = ["dom","seg","ter","qua","qui","sex","sab"];
+const fmtData = s => { if (!s || s.startsWith("0001") || s.startsWith("1999")) return "—"; const d = new Date(s); return isNaN(d) ? s : d.toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}); };
+const RESULT = {0:["ok","ok"], 267011:["nunca rodou","warn"], 267009:["rodando","warn"], 1:["erro","bad"], 2:["erro (OmniRoute desligado?)","bad"]};
+let ESTADO = null, COMBOS = null, MODELOS = [];
+
+// ---------------------------------------------------------------- roteamento
+const VIEWS = {inicio, relatorios, conteudo, carreira, sessoes, agendador, saude, historico, leetcode};
+async function rota() {
+  const v = (location.hash || "#inicio").slice(1).split("/")[0];
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("ativo", a.dataset.v === v));
+  document.querySelector("main").classList.toggle("largo", v === "leetcode");
+  $("#app").innerHTML = `<div class="vazio">Carregando…</div>`;
+  try { await (VIEWS[v] || inicio)(); } catch (e) { $("#app").innerHTML = `<div class="alerta bad">Erro: ${esc(e.message)}</div>`; }
+}
+addEventListener("hashchange", rota);
+
+async function atualizarEstado() {
+  ESTADO = await api("/api/estado");
+  $("#dot-omni").className = "dot " + (ESTADO.omniroute ? "ok" : "bad");
+  $("#relogio").textContent = new Date().toLocaleString("pt-BR", {weekday:"short", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+  return ESTADO;
+}
+setInterval(async () => { await atualizarEstado(); if ((location.hash || "#inicio") === "#inicio") inicio(true); }, 20000);
+
+// ---------------------------------------------------------------- INÍCIO
+async function inicio(silencioso) {
+  const e = await atualizarEstado();
+  const ultimoComResumo = e.dias.find(d => d.tem_resumo);
+  let resumo = "";
+  if (ultimoComResumo) {
+    const r = await api(`/api/arquivo?caminho=${encodeURIComponent(`relatorios/${ultimoComResumo.dia}/00-RESUMO-DO-DIA.md`)}`);
+    resumo = r.texto || "";
+  }
+  const tarefas = e.tarefas.map(t => {
+    const [txt, cls] = RESULT[t.resultado] || [`código ${t.resultado}`, "bad"];
+    return `<tr><td>${esc(t.nome.replace("OmniRoute-", ""))}</td><td>${fmtData(t.ultima)}</td>
+      <td><span class="pill ${cls}">${txt}</span></td><td>${fmtData(t.proxima)}</td>
+      <td><button class="btn s" onclick="rodar('${jobDaTarefa(t.nome)}')">Rodar agora</button></td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="vazio">Nenhum agendamento. Rode <code>python scripts/agendar.py --instalar</code>.</td></tr>`;
+  const t = e.teste;
+  if (silencioso && document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
+  $("#app").innerHTML = `
+    <h2>Início</h2><p class="sub">Estado do OmniRoute, das automações diárias e o último resumo gerado.</p>
+    ${e.alertas.map(a => `<div class="alerta ${a.includes("desligado") ? "bad" : ""}">${esc(a)}</div>`).join("")}
+    <div class="grid g4">
+      <div class="card"><div class="k">OmniRoute</div><div class="v ${e.omniroute ? "ok" : "bad"}">${e.omniroute ? "Ligado" : "Desligado"}</div>
+        <div class="row"><button class="btn ${e.omniroute ? "" : "p"}" onclick="ligar()" ${e.omniroute ? "disabled" : ""}>Ligar OmniRoute</button>
+        <a class="btn" href="${esc(e.base)}" target="_blank">Dashboard</a></div></div>
+      ${e.inicio_automatico === null ? `<div class="card"><div class="k">Iniciar com o sistema</div><div class="v">Manual</div>
+        <p class="sub" style="margin:0">No Linux/macOS use o autostart do sistema (systemd, launchd ou o OmniRouteTray). Veja docs/PERSONALIZAR.md.</p></div>`
+      : `<div class="card"><div class="k">Iniciar com o Windows</div><div class="v">${e.inicio_automatico ? "Ativado" : "Desativado"}</div>
+        <p class="sub" style="margin:0 0 8px">Liga OmniRoute e este painel quando você entra no Windows.</p>
+        <button class="btn" onclick="autoInicio(${!e.inicio_automatico})">${e.inicio_automatico ? "Desativar" : "Ativar"}</button></div>`}
+      <div class="card"><div class="k">Último teste completo</div>
+        <div class="v">${t ? `<span class="ok">${t.resumo.ok} ok</span> · <span class="${t.resumo.falhas ? "bad" : ""}">${t.resumo.falhas} falhas</span>` : "—"}</div>
+        <div class="row"><span class="sub" style="margin:0">${t ? fmtData(t.inicio) : "nunca rodou"}</span>
+        <button class="btn s" onclick="location.hash='#saude'">Ver</button>
+        <button class="btn s" onclick="rodarTeste(true)" ${e.teste_rodando ? "disabled" : ""}>${e.teste_rodando ? "Rodando…" : "Teste rápido"}</button></div></div>
+      <div class="card"><div class="k">Último dia com relatório</div><div class="v">${ultimoComResumo ? ultimoComResumo.dia.split("-").reverse().join("/") : "—"}</div>
+        <button class="btn" onclick="rodar('tudo')" ${e.jobs_rodando.length ? "disabled" : ""}>${e.jobs_rodando.length ? "Rodando: " + e.jobs_rodando.join(", ") : "Rodar tudo agora"}</button></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Agendamentos</h3>
+      <table><tr><th>Tarefa</th><th>Última execução</th><th>Resultado</th><th>Próxima</th><th></th></tr>${tarefas}</table></div>
+    ${!e.omniroute && e.log_inicio ? `<div class="card" style="margin-top:14px"><h3>Última tentativa de ligar o OmniRoute</h3><pre>${esc(e.log_inicio)}</pre></div>` : ""}
+    ${e.log_hoje ? `<div class="card" style="margin-top:14px"><h3>Log de hoje</h3><pre>${esc(e.log_hoje)}</pre></div>` : ""}
+    <div class="card md" style="margin-top:14px">${resumo ? md(resumo) : `<div class="vazio">Ainda não há resumo do dia.</div>`}</div>`;
+}
+const jobDaTarefa = n => { const j = n.replace(/^OmniRoute-/, ""); return ["pesquisa","carreira","dev","conteudo","lote","personalizados","consolidar"].includes(j) ? j : "tudo"; };
+async function ligar() { const r = await api("/api/omniroute/iniciar", {method:"POST"}); toast(r.erro || "Ligando o OmniRoute… leva até 1 minuto."); setTimeout(rota, 15000); }
+async function rodar(job) { const r = await api("/api/rodar", {method:"POST", body:{job}}); toast(r.erro || `Job "${job}" iniciado. O resultado aparece em Relatórios.`); setTimeout(rota, 1500); }
+async function rodarTeste(rapido) { const r = await api("/api/teste", {method:"POST", body:{rapido}}); toast(r.erro || "Teste iniciado. Leva de 3 a 10 minutos."); setTimeout(rota, 1500); }
+async function autoInicio(ligar) { const r = await api("/api/inicio-automatico", {method:"POST", body:{ligar}}); toast(r.erro || (r.ligado ? "Ativado." : "Desativado.")); rota(); }
+
+// ---------------------------------------------------------------- RELATÓRIOS
+async function relatorios() {
+  const {dias} = await api("/api/relatorios");
+  const sel = location.hash.split("/")[1] || (dias[0] && dias[0].dia);
+  const atual = dias.find(d => d.dia === sel) || dias[0];
+  $("#app").innerHTML = `<h2>Relatórios</h2><p class="sub">Tudo o que as automações geraram, por dia.</p>
+    <div class="split"><div class="card lista">${dias.map(d => `<button class="${d.dia === atual?.dia ? "ativo" : ""}" onclick="location.hash='#relatorios/${d.dia}'">
+      <span class="dot ${d.status === "ok" ? "ok" : d.status === "parcial" ? "warn" : "bad"}"></span>${d.dia.split("-").reverse().join("/")} <span class="sub" style="margin:0 0 0 auto">${DIAS[new Date(d.dia + "T12:00").getDay()]}</span></button>`).join("")}</div>
+    <div class="card"><div class="tabs" id="abas"></div><div class="md" id="conteudo"></div></div></div>`;
+  if (!atual) return;
+  const ordem = ["00-RESUMO-DO-DIA.md", "carreira.md", "desenvolvimento.md", "conteudo.md", "pesquisa.md", "lote.md", "consolidar.md", "log.txt"];
+  const arqs = [...atual.arquivos].sort((a, b) => (ordem.indexOf(a) + 1 || 99) - (ordem.indexOf(b) + 1 || 99));
+  const nome = a => ({"00-RESUMO-DO-DIA.md":"Resumo","log.txt":"Log"})[a] || a.replace(/\.(md|txt|json)$/, "");
+  $("#abas").innerHTML = arqs.map((a, i) => `<button data-a="${esc(a)}" class="${i ? "" : "ativo"}">${esc(nome(a))}</button>`).join("");
+  const abrir = async a => {
+    document.querySelectorAll("#abas button").forEach(b => b.classList.toggle("ativo", b.dataset.a === a));
+    const r = await api(`/api/arquivo?caminho=${encodeURIComponent(`relatorios/${atual.dia}/${a}`)}`);
+    $("#conteudo").innerHTML = a.endsWith(".md") ? md(r.texto) : `<pre>${esc(r.texto || r.erro)}</pre>`;
+  };
+  document.querySelectorAll("#abas button").forEach(b => b.onclick = () => abrir(b.dataset.a));
+  if (arqs[0]) abrir(arqs[0]);
+}
+
+// ---------------------------------------------------------------- HOPECORE
+async function conteudo() {
+  const {dias} = await api("/api/conteudo");
+  const DEC = {postar:["Vou postar","ok"], postado:["Postado","ok"], descartar:["Descartado","bad"], depois:["Revisar depois","warn"]};
+  $("#app").innerHTML = `<h2>Conteúdo: postar ou não?</h2><p class="sub">Para cada dia: os posts candidatos, o parecer do revisor e o roteiro. Marque a sua decisão; ela fica salva em relatorios/estado/conteudo-decisoes.json.</p>
+  ${dias.length ? "" : `<div class="vazio">Nenhum conteúdo na fila ainda.</div>`}
+  ${dias.map(d => {
+    const a = d.arquivos, dec = d.decisao || {};
+    let roteiro = "";
+    try { const j = JSON.parse((a["4-roteiro.json"] || "").replace(/^```(json)?|```$/gm, ""));
+      roteiro = `<h3>Roteiro: ${esc(j.titulo || "")}</h3><table><tr><th>Texto na tela</th><th>Narração</th><th>s</th></tr>${(j.cenas || []).map(c =>
+        `<tr><td>${esc(c.texto_tela)}</td><td>${esc(c.narracao)}</td><td>${esc(c.duracao_s)}</td></tr>`).join("")}</table>
+        <p><b>Legenda:</b> ${esc(j.legenda || "")}<br><span class="sub">${esc((j.hashtags || []).join(" "))}</span></p>
+        <p class="sub">Para gerar o vídeo: <code>python gerador-video/gerar_video.py video --roteiro "${esc(d.pasta + "/4-roteiro.json")}"</code></p>`;
+    } catch { if (a["4-roteiro.json"]) roteiro = `<pre>${esc(a["4-roteiro.json"])}</pre>`; }
+    return `<div class="card" style="margin-bottom:14px">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">${d.dia.split("-").reverse().join("/")}</h3>
+        ${dec.decisao ? `<span class="pill ${DEC[dec.decisao]?.[1] || ""}">${DEC[dec.decisao]?.[0] || dec.decisao}</span>` : `<span class="pill">sem decisão</span>`}</div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px">
+        <div class="md"><h3>Posts candidatos</h3>${md(a["2-posts.md"] || "_—_")}</div>
+        <div class="md"><h3>Parecer do revisor</h3>${md(a["3-decisao.md"] || "_—_")}</div></div>
+      ${roteiro ? `<details style="margin-top:8px"><summary>Roteiro de vídeo</summary><div class="md">${roteiro}</div></details>` : ""}
+      ${a["1-ideias.md"] ? `<details style="margin-top:8px"><summary>Ideias da curadoria</summary><div class="md">${md(a["1-ideias.md"])}</div></details>` : ""}
+      <label>Sua nota</label><input id="nota-${d.dia}" value="${esc(dec.nota || "")}" placeholder="Ex.: postar o 2 com outra hashtag">
+      <div class="row" style="margin-top:8px">${Object.entries(DEC).map(([k, [t]]) =>
+        `<button class="btn s ${dec.decisao === k ? "p" : ""}" onclick="decidir('${d.dia}','${k}')">${t}</button>`).join("")}</div></div>`;
+  }).join("")}`;
+}
+async function decidir(dia, decisao) { const nota = $(`#nota-${dia}`).value; const r = await api("/api/conteudo/decisao", {method:"POST", body:{dia, decisao, nota}}); toast(r.erro || "Decisão salva."); conteudo(); }
+
+// ---------------------------------------------------------------- CARREIRA
+async function carreira() {
+  const {aulas} = await api("/api/carreira");
+  const sel = location.hash.split("/")[1] || (aulas[0] && aulas[0].dia);
+  const a = aulas.find(x => x.dia === sel) || aulas[0];
+  $("#app").innerHTML = `<h2>Carreira</h2><p class="sub">A aula do dia e a sua resposta. Salve a resposta aqui: a aula seguinte corrige apontando o erro exato.</p>
+    <div class="split"><div class="card lista">${aulas.map(x => `<button class="${x.dia === a?.dia ? "ativo" : ""}" onclick="location.hash='#carreira/${x.dia}'">
+      <span class="dot ${x.resposta ? "ok" : ""}"></span>${x.dia.split("-").reverse().join("/")}</button>`).join("") || `<div class="vazio">Sem aulas.</div>`}</div>
+    <div>${a ? `<div class="card md">${md(a.aula)}</div>
+      <div class="card" style="margin-top:14px"><h3>Sua resposta (${a.dia})</h3>
+      <textarea id="resp" style="min-height:220px">${esc(a.resposta)}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn p" onclick="salvarResposta('${a.dia}')">Salvar resposta</button></div></div>` : ""}</div></div>`;
+}
+async function salvarResposta(dia) { const r = await api("/api/arquivo", {method:"PUT", body:{caminho:`carreira/respostas/${dia}.md`, texto:$("#resp").value}}); toast(r.erro || "Resposta salva."); }
+
+// ---------------------------------------------------------------- SESSÕES (combos)
+const ESTRATEGIAS = {priority:"Prioridade (failover em ordem)", "least-used":"Menos usado (espalha cota)", "round-robin":"Rodízio",
+  weighted:"Por peso", random:"Aleatório", "context-optimized":"Maior contexto", "cost-optimized":"Mais barato", fusion:"Fusion (painel + juiz)",
+  pipeline:"Pipeline (passos em sequência)", auto:"Automático", p2c:"Power of two choices", "fill-first":"Esgota um antes do próximo",
+  "context-relay":"Context relay", "reset-aware":"Reset-aware", "reset-window":"Reset-window", headroom:"Headroom",
+  "quota-weighted":"Peso por cota", "strict-random":"Aleatório estrito", lkgp:"Último que funcionou", "cache-optimized":"Cache"};
+async function carregarCombos() {
+  const r = await api("/api/combos");
+  if (r.erro) throw new Error(r.erro + " — o OmniRoute está ligado?");
+  COMBOS = (r.combos || []).filter(c => !c.isHidden && !/^qtSd\//.test(c.name)).sort((a, b) => a.name.localeCompare(b.name));
+  if (!MODELOS.length) MODELOS = (await api("/api/modelos")).modelos || [];
+}
+async function sessoes() {
+  await carregarCombos();
+  const nome = decodeURIComponent(location.hash.split("/").slice(1).join("/"));
+  if (nome) return editor(COMBOS.find(c => c.name === nome));
+  const grupos = {};
+  COMBOS.forEach(c => (grupos[c.name.split("/")[0]] ||= []).push(c));
+  $("#app").innerHTML = `<h2>Sessões</h2><p class="sub">Clique numa sessão para trocar modelos, ordem, estratégia, prompts e instruções. Antes de cada gravação o painel salva um backup de todas as sessões.</p>
+    ${Object.entries(grupos).map(([g, cs]) => `<h3 style="margin-top:18px">${esc(g)}</h3><div class="grid g4">${cs.map(c => `
+      <div class="card combo" onclick="location.hash='#sessoes/${encodeURIComponent(c.name)}'">
+        <div class="row" style="justify-content:space-between"><b>${esc(c.name)}</b><span class="pill">${esc(c.strategy)}</span></div>
+        <div class="sub" style="margin:4px 0 0">${esc(c.description || "")}</div>
+        <div class="cadeia">${c.models.map((m, i) => `<span>${c.strategy === "pipeline" ? (i + 1) + ". " : ""}${esc(m.providerId || m.provider || "")}·${esc((m.model || m.comboName || "").split("/").pop())}</span>`).join("")}</div></div>`).join("")}</div>`).join("")}`;
+}
+function editor(c) {
+  if (!c) { $("#app").innerHTML = `<div class="alerta bad">Sessão não encontrada.</div>`; return; }
+  const ed = JSON.parse(JSON.stringify(c));
+  window._ed = ed; window._orig = c;
+  $("#app").innerHTML = `<div class="row" style="justify-content:space-between"><div><a href="#sessoes" class="sub">← Sessões</a><h2>${esc(c.name)}</h2></div>
+      <div class="row"><button class="btn" onclick="location.hash='#historico'">Restaurar versão</button><button class="btn p" onclick="salvarCombo()">Salvar</button></div></div>
+    <div class="grid" style="grid-template-columns:1.4fr 1fr;align-items:start">
+      <div class="card">
+        <div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Nome de exibição</label><input id="f-dn" value="${esc(ed.displayName || "")}"></div>
+        <div><label>Estratégia</label><select id="f-st">${Object.entries(ESTRATEGIAS).map(([k, v]) => `<option value="${k}" ${k === ed.strategy ? "selected" : ""}>${v}</option>`).join("")}</select></div></div>
+        <label>Descrição</label><input id="f-desc" value="${esc(ed.description || "")}">
+        <div id="dica-st" class="sub" style="margin:8px 0 0"></div>
+        <h3 style="margin-top:18px">Modelos <span class="sub" id="ordem-dica"></span></h3>
+        <div id="passos"></div>
+        <button class="btn s" onclick="addPasso()">+ Adicionar modelo</button>
+        <div id="juiz-box"></div>
+        <label>Instrução de sistema (vale para todos os modelos da sessão)</label>
+        <textarea id="f-sys" style="min-height:140px">${esc(ed.system_message || "")}</textarea>
+        <details style="margin-top:12px"><summary>Configuração avançada (JSON)</summary><textarea id="f-cfg" style="min-height:160px">${esc(JSON.stringify(ed.config || {}, null, 2))}</textarea></details>
+      </div>
+      <div class="card"><h3>Testar esta sessão</h3>
+        <textarea id="t-prompt" placeholder="Escreva um pedido de teste">${esc(c.name.startsWith("conteudo") ? "Pedido: vídeo sobre: uma vizinha que rega as plantas do prédio" : "Quanto é 17*23? Explique em uma linha.")}</textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="t-btn" onclick="testarCombo()">Testar (usa a versão salva)</button><span class="sub" id="t-info" style="margin:0"></span></div>
+        <div class="md" id="t-out" style="margin-top:10px"></div></div></div>
+    <datalist id="dl-modelos">${MODELOS.map(m => `<option value="${esc(m)}">`).join("")}</datalist>`;
+  $("#f-st").onchange = () => { ed.strategy = $("#f-st").value; desenharPassos(); };
+  desenharPassos();
+}
+function desenharPassos() {
+  const ed = window._ed, pipe = ed.strategy === "pipeline", fusion = ed.strategy === "fusion";
+  $("#dica-st").textContent = pipe ? "Pipeline: cada modelo recebe só o texto do anterior. O primeiro passo deve repassar o pedido inteiro."
+    : fusion ? "Fusion: todos respondem em paralelo e o juiz escreve a resposta final." : ed.strategy === "priority" ? "Prioridade: tenta o 1º; se falhar ou estourar cota, passa para o próximo." : "";
+  $("#ordem-dica").textContent = pipe ? "(ordem dos passos)" : ed.strategy === "priority" ? "(ordem de tentativa)" : "";
+  $("#passos").innerHTML = ed.models.map((m, i) => m.kind === "combo-ref" ? `<div class="passo">Referência à sessão <b>${esc(m.comboName)}</b> (edite pelo dashboard)</div>` : `
+    <div class="passo"><div class="row"><b style="width:22px">${i + 1}</b>
+      <input style="max-width:130px" value="${esc(m.providerId || m.provider || "")}" placeholder="provedor" onchange="_ed.models[${i}].providerId=this.value;delete _ed.models[${i}].id">
+      <input list="dl-modelos" value="${esc(m.model || "")}" placeholder="modelo" onchange="_ed.models[${i}].model=this.value;delete _ed.models[${i}].id">
+      <button class="btn s" onclick="mover(${i},-1)" ${i ? "" : "disabled"}>↑</button><button class="btn s" onclick="mover(${i},1)" ${i < ed.models.length - 1 ? "" : "disabled"}>↓</button>
+      <button class="btn s bad" onclick="remover(${i})">✕</button></div>
+      ${pipe || m.label ? `<label>Rótulo</label><input value="${esc(m.label || "")}" onchange="_ed.models[${i}].label=this.value||undefined">` : ""}
+      ${pipe ? `<label>Prompt deste passo</label><textarea onchange="_ed.models[${i}].prompt=this.value||undefined">${esc(m.prompt || "")}</textarea>` : ""}
+    </div>`).join("");
+  $("#juiz-box").innerHTML = fusion ? `<label>Modelo juiz (provedor/modelo)</label><input list="dl-modelos" id="f-juiz" value="${esc((ed.config || {}).judgeModel || "")}">` : "";
+}
+function mover(i, d) { const m = _ed.models; [m[i], m[i + d]] = [m[i + d], m[i]]; desenharPassos(); }
+function remover(i) { if (_ed.models.length < 2) return toast("A sessão precisa de pelo menos um modelo."); _ed.models.splice(i, 1); desenharPassos(); }
+function addPasso() { _ed.models.push({kind:"model", providerId:"", model:"", weight:0}); desenharPassos(); }
+async function salvarCombo() {
+  const ed = window._ed, o = window._orig;
+  let cfg; try { cfg = JSON.parse($("#f-cfg").value || "{}"); } catch (e) { return toast("JSON da configuração avançada inválido: " + e.message, 6000); }
+  if ($("#f-juiz")) cfg.judgeModel = $("#f-juiz").value || undefined;
+  const modelos = ed.models.map(m => m.kind === "combo-ref" ? m : ({kind:"model", providerId:(m.providerId || m.provider || "").trim(), model:(m.model || "").trim(),
+    weight:m.weight || 0, ...(m.label ? {label:m.label} : {}), ...(m.prompt ? {prompt:m.prompt} : {}), ...(m.id ? {id:m.id} : {})}));
+  if (modelos.some(m => m.kind !== "combo-ref" && (!m.providerId || !m.model))) return toast("Preencha provedor e modelo em todas as linhas.", 5000);
+  const corpo = {_nome: o.name, displayName:$("#f-dn").value || undefined, description:$("#f-desc").value, strategy:ed.strategy,
+    models:modelos, config:cfg, system_message:$("#f-sys").value};
+  const mudou = ["displayName","description","strategy","system_message"].filter(k => (corpo[k] || "") !== (o[k] || ""));
+  if (JSON.stringify(modelos.map(m => [m.providerId, m.model, m.label, m.prompt])) !== JSON.stringify(o.models.map(m => [m.providerId || m.provider, m.model, m.label, m.prompt]))) mudou.push("modelos/prompts");
+  if (JSON.stringify(cfg) !== JSON.stringify(o.config || {})) mudou.push("configuração");
+  if (!mudou.length) return toast("Nada mudou.");
+  if (!confirm(`Salvar ${o.name}?\n\nCampos alterados: ${mudou.join(", ")}\n\nUm backup de todas as sessões é feito antes.`)) return;
+  const r = await api(`/api/combos/${o.id}`, {method:"PUT", body:corpo});
+  if (r.erro || r.error) return toast("Não salvou: " + JSON.stringify(r.erro || r.error).slice(0, 400), 9000);
+  toast("Salvo. Backup feito antes da gravação.");
+  await carregarCombos(); editor(COMBOS.find(c => c.name === o.name));
+}
+async function testarCombo() {
+  const btn = $("#t-btn"); btn.disabled = true; $("#t-info").textContent = "aguardando… (fusion/pipeline podem levar 1–3 min)"; $("#t-out").innerHTML = "";
+  const r = await api("/api/testar-combo", {method:"POST", body:{combo:window._orig.name, prompt:$("#t-prompt").value}});
+  btn.disabled = false;
+  $("#t-info").innerHTML = r.ok ? `<span class="ok">ok</span> em ${r.seg}s · respondeu: <code>${esc(r.modelo)}</code>` : `<span class="bad">falhou</span> em ${r.seg ?? "?"}s`;
+  $("#t-out").innerHTML = r.ok ? md(r.resposta) : `<pre>${esc(r.erro)}</pre>`;
+}
+
+// ---------------------------------------------------------------- PROMPTS DO AGENDADOR
+async function agendador() {
+  const d = await api("/api/prompts");
+  const nomes = ["config.json", "objetivos-semana.md", ...Object.keys(d.prompts)];
+  const sel = decodeURIComponent(location.hash.split("/")[1] || "config.json");
+  const texto = sel === "config.json" ? d.config : sel === "objetivos-semana.md" ? d.objetivos : d.prompts[sel] || "";
+  const desc = n => n === "config.json" ? "Perfil, rotinas ligadas e horários, limites diários por sessão, temas, repositórios, rotinas personalizadas" :
+    ({"carreira-aula":"Aula do dia (carreira/estudo-guiado)","carreira-plano":"Plano de carreira (geral/generalista)","carreira-post-tecnico":"Post técnico de PR",
+      "consolidar":"Resumo do dia","consolidar-semana":"Resumo da semana","dev-puzzle":"Puzzle do dia (puzzle/pipeline)","dev-puzzle-dificil":"Puzzle difícil (puzzle/conselho)",
+      "dev-repo":"Revisão de repositório (code/principal)","dev-visual":"Revisão visual (frontend/visual)","conteudo-curadoria":"Ideias de conteúdo","conteudo-posts":"Posts candidatos","exemplo-personalizado":"Rotina personalizada de exemplo",
+      "conteudo-revisor":"Decisão postar ou não","pesquisa-leitura":"Leitura de arquivos da Pesquisa","objetivos-semana":"Seus objetivos da semana (usados no plano de carreira)"})[n.replace(".md", "")] || "";
+  $("#app").innerHTML = `<h2>Prompts do agendador</h2><p class="sub">O texto que cada rotina diária envia às sessões, seus objetivos da semana e o config.json (perfil, horários, limites, temas, rotinas personalizadas). Variáveis como {{TEMA}} e {{OBJETIVO}} são preenchidas pelo script. Cada gravação guarda uma cópia em painel/backups/arquivos.</p>
+    <div class="split"><div class="card lista">${nomes.map(n => `<button class="${n === sel ? "ativo" : ""}" onclick="location.hash='#agendador/${encodeURIComponent(n)}'"><span><b>${esc(n.replace(".md", ""))}</b><br><span class="sub" style="font-size:12px">${esc(desc(n))}</span></span></button>`).join("")}</div>
+    <div class="card"><h3>${esc(sel)}</h3><textarea id="p-txt" style="min-height:420px">${esc(texto)}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn p" onclick="salvarPrompt('${esc(sel)}')">Salvar</button><span class="sub" style="margin:0">Vale a partir da próxima execução.</span></div></div></div>`;
+}
+async function salvarPrompt(nome) {
+  const caminho = ["config.json", "objetivos-semana.md"].includes(nome) ? nome : `agendador/prompts/${nome}`;
+  const r = await api("/api/arquivo", {method:"PUT", body:{caminho, texto:$("#p-txt").value}});
+  toast(r.erro || "Salvo (com backup).", r.erro ? 8000 : 3000);
+}
+
+// ---------------------------------------------------------------- SAÚDE E TESTES
+async function saude() {
+  const d = await api("/api/saude"), t = d.teste;
+  const dias = [...new Set(d.saude.map(l => l.data))].slice(-14);
+  const combos = [...new Set(d.saude.map(l => l.combo))].sort();
+  const cel = (c, dia) => { const l = d.saude.find(x => x.combo === c && x.data === dia); if (!l) return `<span class="cel" style="background:var(--soft)"></span>`;
+    return `<span class="cel" title="${esc(l.segundos)}s ${esc(l.erro || "")}" style="background:var(${l.ok === "True" ? "--ok" : "--bad"})"></span>`; };
+  const grupos = {};
+  (t?.itens || []).forEach(i => (grupos[i.grupo] ||= []).push(i));
+  const ultUso = Object.keys(d.uso).sort().pop();
+  $("#app").innerHTML = `<h2>Saúde e testes</h2><p class="sub">Último teste completo, histórico de saúde das sessões e uso por dia.</p>
+    <div class="row" style="margin-bottom:12px"><button class="btn p" onclick="rodarTeste(false)">Rodar teste completo</button><button class="btn" onclick="rodarTeste(true)">Teste rápido</button>
+    <span class="sub" style="margin:0">${t ? `Último: ${fmtData(t.inicio)} — <span class="ok">${t.resumo.ok} ok</span>, <span class="bad">${t.resumo.falhas} falhas</span>, ${t.resumo.avisos} avisos` : "Nenhum teste ainda."}</span></div>
+    ${Object.entries(grupos).map(([g, is]) => `<div class="card" style="margin-bottom:12px"><h3>${esc(g)}</h3><table>
+      ${is.map(i => `<tr><td style="width:24px"><span class="dot ${i.ok === true ? "ok" : i.ok === false ? "bad" : "warn"}"></span></td><td style="width:34%"><b>${esc(i.nome)}</b>${i.modelo ? `<br><span class="sub" style="font-size:12px">${esc(i.modelo)}</span>` : ""}</td>
+      <td>${esc(i.detalhe)}</td><td style="width:60px;text-align:right">${i.seg != null ? i.seg + "s" : ""}</td></tr>`).join("")}</table></div>`).join("")}
+    <div class="card" style="margin-bottom:12px"><h3>Saúde diária das sessões (verde = respondeu)</h3>${combos.length ? `<table class="mat"><tr><th></th>${dias.map(x => `<th>${x.slice(8)}/${x.slice(5, 7)}</th>`).join("")}</tr>
+      ${combos.map(c => `<tr><td>${esc(c)}</td>${dias.map(x => `<td>${cel(c, x)}</td>`).join("")}</tr>`).join("")}</table>` : `<div class="vazio">Sem histórico.</div>`}</div>
+    ${ultUso ? `<div class="card"><h3>Uso em ${ultUso.split("-").reverse().join("/")}</h3><pre>${esc(JSON.stringify(d.uso[ultUso], null, 2))}</pre></div>` : ""}`;
+}
+
+// ---------------------------------------------------------------- HISTÓRICO
+async function historico() {
+  const d = await api("/api/backups");
+  if (!COMBOS) await carregarCombos().catch(() => {});
+  $("#app").innerHTML = `<h2>Histórico de alterações</h2><p class="sub">Tudo o que foi alterado pelo painel. Para desfazer, escolha um backup e a sessão a restaurar.</p>
+    <div class="card" style="margin-bottom:14px"><h3>Restaurar uma sessão</h3><div class="row">
+      <select id="r-bk" style="max-width:280px">${d.backups.map(b => `<option>${esc(b.nome)}</option>`).join("")}</select>
+      <select id="r-c" style="max-width:280px">${(COMBOS || []).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select>
+      <button class="btn p" onclick="restaurar()" ${d.backups.length ? "" : "disabled"}>Restaurar</button></div>
+      ${d.backups.length ? "" : `<p class="sub">Os backups aparecem aqui depois da primeira gravação.</p>`}</div>
+    <div class="card"><h3>Registro</h3><table><tr><th>Quando</th><th>Tipo</th><th>O quê</th><th>Detalhe</th></tr>
+      ${d.historico.map(h => `<tr><td>${fmtData(h.quando)}</td><td>${esc(h.tipo)}</td><td>${esc(h.alvo)}</td><td class="sub">${esc(h.campos ? h.campos.join(", ") : h.de || h.backup || "")}</td></tr>`).join("") || `<tr><td colspan="4" class="vazio">Nada alterado ainda.</td></tr>`}</table></div>`;
+}
+async function restaurar() {
+  const backup = $("#r-bk").value, id = $("#r-c").value, nome = $("#r-c").selectedOptions[0].text;
+  if (!confirm(`Restaurar ${nome} como estava em ${backup}?`)) return;
+  const r = await api("/api/combos/restaurar", {method:"POST", body:{backup, id}});
+  toast(r.erro || r.error ? "Falhou: " + JSON.stringify(r.erro || r.error).slice(0, 300) : "Restaurado.", 6000); historico();
+}
+
+
+// ---------------------------------------------------------------- LEETCODE
+const LC = {lista:null, det:null, slug:null, lang:null, cm:null, buf:{}, aba:"enun"};
+const EXT = {python3:"py",python:"py",pythondata:"py",mysql:"sql",mssql:"sql",oraclesql:"sql",postgresql:"sql",cpp:"cpp",c:"c",java:"java",javascript:"js",typescript:"ts",csharp:"cs",golang:"go",rust:"rs",kotlin:"kt",swift:"swift",ruby:"rb",scala:"scala",php:"php",dart:"dart",elixir:"ex",erlang:"erl",racket:"rkt"};
+const MODO = {python3:"python",python:"python",pythondata:"python",mysql:"text/x-mysql",mssql:"text/x-mssql",postgresql:"text/x-pgsql",oraclesql:"text/x-plsql",cpp:"text/x-c++src",c:"text/x-csrc",java:"text/x-java",csharp:"text/x-csharp",kotlin:"text/x-kotlin",scala:"text/x-scala",dart:"text/x-java",javascript:"javascript",typescript:"text/typescript",golang:"go",rust:"rust",swift:"swift",ruby:"ruby",php:"text/x-csrc"};
+const escuro = () => matchMedia("(prefers-color-scheme: dark)").matches;
+const STATUS_COR = s => s === "Accepted" ? "ok" : /Wrong|Error|Exceeded|Limit/.test(s || "") ? "bad" : "warn";
+
+async function leetcode() {
+  LC.lista = await api("/api/leetcode/lista");
+  if (LC.lista.erro) throw new Error(LC.lista.erro);
+  const qs = location.hash.split("/")[1];
+  LC.slug = qs ? decodeURIComponent(qs) : (LC.slug && LC.lista.itens.some(i => i.slug === LC.slug) ? LC.slug : LC.lista.itens[0]?.slug);
+  const s = LC.lista.sessao, g = LC.lista.git;
+  $("#app").innerHTML = `
+    <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:6px">
+      <div><h2>LeetCode</h2><p class="sub" style="margin:0">Resolva aqui, teste, envie ao LeetCode e publique no GitHub. Resolvidos: <b>${LC.lista.resolvidos}</b></p></div>
+      <div class="row">
+        <button class="btn s" onclick="lcModalConta()">${s.conectada ? `<span class="dot ok"></span> LeetCode: ${esc(s.usuario || "conectado")}` : `<span class="dot bad"></span> Conectar LeetCode`}</button>
+        <button class="btn s" onclick="lcModalGit()">${g.repo && g.remoto && g.identidade ? `<span class="dot ok"></span> GitHub: ${esc(g.remoto.replace(/^https:\/\/github.com\//, "").replace(/\.git$/, ""))}` : `<span class="dot warn"></span> Configurar GitHub`}</button>
+      </div></div>
+    <div class="lc-top">
+      <input id="lc-novo" placeholder="link ou slug do problema (ex.: two-sum)" onkeydown="if(event.key==='Enter')lcAdicionar()">
+      <button class="btn" onclick="lcAdicionar()">Adicionar</button>
+      <button class="btn" onclick="lcAcao('diario',{},'Desafio do dia adicionado.')">Desafio do dia</button>
+      <button class="btn" id="lc-sug" onclick="lcSugerir()">Sugerir 3 (OmniRoute)</button>
+    </div>
+    <div class="lc-grid">
+      <div class="card lista" style="max-height:78vh;padding:6px">${LC.lista.itens.map(i => `
+        <button class="lc-item ${i.slug === LC.slug ? "ativo" : ""}" onclick="location.hash='#leetcode/${encodeURIComponent(i.slug)}'">
+          <span class="dot ${i.status === "aceito" ? "ok" : i.status === "tentado" ? "warn" : ""}"></span>
+          ${esc(i.id ? i.id + ". " : "")}${esc(i.titulo)}
+          <small><span class="dif-${esc(i.dificuldade)}">${esc(i.dificuldade)}</span>${i.categoria === "Database" ? " · SQL" : ""}${i.tags.length ? " · " + esc(i.tags.slice(0, 2).join(", ")) : ""}</small></button>`).join("")
+        || `<div class="vazio">Nenhum problema ainda. Cole um link, pegue o desafio do dia ou peça sugestões.</div>`}</div>
+      <div class="card" id="lc-prob"><div class="vazio">${LC.slug ? "Carregando…" : "Escolha um problema."}</div></div>
+      <div class="card lc-ed" id="lc-ed"></div>
+    </div>`;
+  if (LC.slug) await lcAbrir(LC.slug);
+}
+
+async function lcAbrir(slug) {
+  const d = await api(`/api/leetcode/problema?slug=${encodeURIComponent(slug)}`);
+  if (d.erro) { $("#lc-prob").innerHTML = `<div class="alerta bad">${esc(d.erro)}</div>`; return; }
+  LC.det = d; LC.buf = {};
+  const p = d.problema;
+  const langs = (p.codeSnippets || []).map(c => c.langSlug);
+  const pref = LC.lista.opcoes.linguagem;
+  LC.lang = p.categoryTitle === "Database" ? (langs.includes(pref) ? pref : langs.find(l => l === "mysql") || langs[0])
+                                           : (langs.includes(pref) && !/sql/.test(pref) ? pref : langs.includes("python3") ? "python3" : langs[0]);
+  lcDesenharProblema();
+  $("#lc-ed").innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><select id="lc-lang" style="width:auto">${langs.map(l => `<option value="${l}" ${l === LC.lang ? "selected" : ""}>${esc((p.codeSnippets.find(c => c.langSlug === l) || {}).lang || l)}</option>`).join("")}</select>
+        <button class="btn s" onclick="lcResetar()" title="Volta ao código inicial do LeetCode">Código inicial</button></div>
+      <span class="sub" style="margin:0;font-size:12px"><kbd>Ctrl</kbd>+<kbd>S</kbd> salvar · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> rodar · <kbd>Ctrl</kbd>+<kbd>/</kbd> comentar</span></div>
+    <div id="lc-cm" style="margin-top:8px"></div>
+    <label>Casos de teste (um valor por linha, na ordem dos parâmetros)</label>
+    <textarea id="lc-entrada" style="min-height:84px">${esc(p.exampleTestcases || p.sampleTestCase || "")}</textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="lcSalvar()">Salvar</button>
+      <button class="btn" id="lc-b-local" onclick="lcRodarLocal()">Rodar local</button>
+      <button class="btn" onclick="lcRodarRemoto()">Rodar no LeetCode</button>
+      <button class="btn p" onclick="lcEnviar()">Enviar</button>
+      <button class="btn" onclick="lcPublicar()">Publicar no GitHub</button>
+      <button class="btn" onclick="lcIA('revisao')">Revisar (IA)</button>
+    </div>
+    <div class="lc-res" id="lc-res"></div>`;
+  LC.cm = CodeMirror($("#lc-cm"), {value: lcCodigoInicial(LC.lang), mode: MODO[LC.lang] || null, lineNumbers: true,
+    indentUnit: 4, tabSize: 4, indentWithTabs: false, matchBrackets: true, autoCloseBrackets: true, styleActiveLine: true,
+    theme: escuro() ? "material-darker" : "default",
+    extraKeys: {Tab: cm => cm.somethingSelected() ? cm.indentSelection("add") : cm.replaceSelection(" ".repeat(cm.getOption("indentUnit"))),
+                "Shift-Tab": cm => cm.indentSelection("subtract"), "Ctrl-S": () => lcSalvar(), "Ctrl-Enter": () => lcRodarPadrao(),
+                "Ctrl-/": "toggleComment"}});
+  $("#lc-lang").onchange = () => { LC.buf[LC.lang] = LC.cm.getValue(); LC.lang = $("#lc-lang").value;
+    LC.cm.setOption("mode", MODO[LC.lang] || null); LC.cm.setValue(LC.buf[LC.lang] ?? lcCodigoInicial(LC.lang)); lcBotoes(); };
+  lcBotoes();
+}
+const lcPython = () => /^python/.test(LC.lang) && LC.lang !== "pythondata";
+function lcBotoes() { const b = $("#lc-b-local"); b.disabled = !lcPython(); b.title = lcPython() ? "Roda no seu PC com os exemplos (não precisa de conta)" : "Rodar local só existe para Python; use Rodar no LeetCode"; }
+function lcCodigoInicial(lang) {
+  const r = LC.det.rascunhos[EXT[lang] || "txt"];
+  return r ?? (((LC.det.problema.codeSnippets || []).find(c => c.langSlug === lang) || {}).code || "");
+}
+function lcResetar() { if (confirm("Trocar o código pelo inicial do LeetCode? (o salvo continua no arquivo até você salvar de novo)")) LC.cm.setValue(((LC.det.problema.codeSnippets || []).find(c => c.langSlug === LC.lang) || {}).code || ""); }
+
+function lcDesenharProblema() {
+  const d = LC.det, p = d.problema;
+  const abas = {enun: "Enunciado", dicas: "Dicas", hist: `Histórico (${d.historico.length})`, nota: "Anotações"};
+  const corpo = {
+    enun: `<iframe class="lc-enun" sandbox id="lc-iframe"></iframe>`,
+    dicas: `${(p.hints || []).map((h, i) => `<details style="margin-bottom:6px"><summary>Dica ${i + 1} do LeetCode</summary><div class="md">${h}</div></details>`).join("") || `<p class="sub">O LeetCode não tem dicas para este problema.</p>`}
+      <div class="row" style="margin-top:12px"><span class="sub" style="margin:0">Dica da IA (considera o seu código):</span>
+      ${[1, 2, 3].map(n => `<button class="btn s" onclick="lcIA('dica',${n})">Nível ${n}</button>`).join("")}</div>
+      <div id="lc-ia" class="md" style="margin-top:10px"></div>`,
+    hist: d.historico.length ? `<table><tr><th>Quando</th><th>Tipo</th><th>Linguagem</th><th>Resultado</th><th>Tempo</th></tr>${d.historico.map(h => `<tr>
+      <td>${fmtData(h.quando)}</td><td>${h.tipo === "envio" ? "envio" : "execução"}</td><td>${esc(h.lang)}</td>
+      <td><span class="pill ${STATUS_COR(h.status)}">${esc(h.status || "?")}</span></td>
+      <td>${esc(h.runtime || "")}${h.runtime_pct ? ` <span class="sub">(${Math.round(h.runtime_pct)}%)</span>` : ""}${h.id ? ` <a href="https://leetcode.com/submissions/detail/${h.id}/" target="_blank">ver</a>` : ""}</td></tr>`).join("")}</table>`
+      : `<div class="vazio">Nenhuma execução ainda.</div>`,
+    nota: `<p class="sub">Suas observações (vão no README do problema quando você publicar no GitHub).</p>
+      <textarea id="lc-nota" style="min-height:240px;font-family:inherit">${esc(d.nota)}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" onclick="lcSalvar(true)">Salvar anotações</button></div>`};
+  $("#lc-prob").innerHTML = `
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(p.questionFrontendId)}. ${esc(p.title)}</h3>
+      <span class="row"><span class="pill dif-${esc(p.difficulty)}">${esc(p.difficulty)}</span>
+      <a class="btn s" href="https://leetcode.com/problems/${esc(p.titleSlug)}/" target="_blank">Abrir no LeetCode</a>
+      <button class="btn s bad" title="Tirar da lista (o histórico continua)" onclick="lcRemover()">✕</button></span></div>
+    <div class="sub" style="margin:4px 0 8px;font-size:12px">${(p.topicTags || []).map(t => esc(t.name)).join(" · ")}</div>
+    <div class="tabs">${Object.entries(abas).map(([k, t]) => `<button class="${k === LC.aba ? "ativo" : ""}" onclick="LC.aba='${k}';lcDesenharProblema()">${t}</button>`).join("")}</div>
+    ${corpo[LC.aba]}`;
+  if (LC.aba === "enun") {
+    const dark = escuro();
+    $("#lc-iframe").srcdoc = `<!doctype html><meta charset="utf-8"><style>
+      body{font:14px/1.6 "Segoe UI",system-ui,sans-serif;margin:4px 6px;color:${dark ? "#e7eaee" : "#1b1f24"};background:${dark ? "#1c2026" : "#fff"}}
+      pre{background:${dark ? "#232830" : "#f0f2f5"};padding:10px;border-radius:8px;white-space:pre-wrap}
+      code{font-family:Consolas,monospace;background:${dark ? "#232830" : "#f0f2f5"};padding:1px 4px;border-radius:4px}
+      img{max-width:100%;height:auto} table{border-collapse:collapse} td,th{border:1px solid #8884;padding:4px 8px}
+      .example-block{background:${dark ? "#232830" : "#f0f2f5"};padding:8px 12px;border-radius:8px;margin:8px 0}</style>${p.content || "<p>(sem enunciado)</p>"}`;
+  }
+}
+
+async function lcAcao(acao, corpo = {}, okMsg) {
+  const r = await api(`/api/leetcode/${acao}`, {method: "POST", body: corpo});
+  if (r.erro) { toast(r.erro, 8000); if (r.sem_sessao) lcModalConta(); return null; }
+  if (okMsg) toast(okMsg);
+  if (["adicionar", "diario"].includes(acao) && r.slug) { const novo = "#leetcode/" + encodeURIComponent(r.slug); if (location.hash === novo) leetcode(); else location.hash = novo; }
+  return r;
+}
+async function lcAdicionar() { const t = $("#lc-novo").value.trim(); if (t) await lcAcao("adicionar", {texto: t}, "Adicionado."); }
+async function lcSugerir() {
+  const b = $("#lc-sug"); b.disabled = true; b.textContent = "Pensando…";
+  const r = await lcAcao("sugerir", {quantidade: 3});
+  b.disabled = false; b.textContent = "Sugerir 3 (OmniRoute)";
+  if (r) { toast(r.adicionados.length ? "Adicionados: " + r.adicionados.join(", ") : "Nenhuma sugestão válida desta vez.", 6000); leetcode(); }
+}
+async function lcRemover() { if (confirm("Tirar este problema da lista?")) { await lcAcao("remover", {slug: LC.slug}); LC.slug = null; location.hash = "#leetcode"; leetcode(); } }
+const lcCorpo = () => ({slug: LC.slug, lang: LC.lang, codigo: LC.cm.getValue(), entrada: $("#lc-entrada").value});
+async function lcSalvar(soNota) {
+  const corpo = {slug: LC.slug, lang: LC.lang, codigo: LC.cm.getValue()};
+  if ($("#lc-nota")) corpo.nota = $("#lc-nota").value;
+  const r = await lcAcao("salvar", corpo, soNota ? "Anotações salvas." : "Salvo.");
+  if (r) { LC.det.rascunhos[EXT[LC.lang] || "txt"] = corpo.codigo; if (corpo.nota !== undefined) LC.det.nota = corpo.nota; LC.lista.opcoes.linguagem = LC.lang; }
+}
+function lcEspera(t) { $("#lc-res").innerHTML = `<div class="sub">${t}</div>`; }
+function lcRodarPadrao() { lcPython() ? lcRodarLocal() : lcRodarRemoto(); }
+async function lcRodarLocal() {
+  await lcSalvar(); lcEspera("Rodando no seu PC…");
+  const r = await api("/api/leetcode/rodar-local", {method: "POST", body: lcCorpo()});
+  if (r.erro) { $("#lc-res").innerHTML = `<div class="alerta bad"><pre>${esc(r.erro)}</pre></div>`; return; }
+  const ok = r.casos.every(c => c.confere === true || c.confere === undefined) && !r.casos.some(c => c.erro);
+  $("#lc-res").innerHTML = `<div class="row" style="margin-bottom:8px"><span class="lc-status ${ok ? "ok" : "bad"}">${ok ? "Exemplos ok" : "Algo não bateu"}</span><span class="sub" style="margin:0">rodado localmente em ${r.seg}s · os testes escondidos só rodam no LeetCode</span></div>` +
+    r.casos.map((c, i) => `<div class="lc-caso"><b>Caso ${i + 1}</b> ${c.erro ? `<span class="pill bad">erro</span>` : c.confere === true ? `<span class="pill ok">confere</span>` : c.confere === "ordem" ? `<span class="pill warn">mesmos itens, outra ordem</span>` : c.confere === false ? `<span class="pill bad">diferente</span>` : ""} ${c.ms != null ? `<span class="sub">${c.ms} ms</span>` : ""}
+      <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px"><div><span class="sub">Entrada</span><pre>${esc(c.entrada.join("\n"))}</pre></div>
+      <div><span class="sub">Sua saída</span><pre>${esc(c.saida ?? "—")}</pre></div><div><span class="sub">Esperado</span><pre>${esc(c.esperado ?? "(ver enunciado)")}</pre></div></div>
+      ${c.stdout ? `<span class="sub">print()</span><pre>${esc(c.stdout)}</pre>` : ""}${c.erro ? `<pre class="bad">${esc(c.erro)}</pre>` : ""}</div>`).join("");
+}
+async function lcRodarRemoto() {
+  await lcSalvar(); lcEspera("Rodando no LeetCode…");
+  const r = await api("/api/leetcode/rodar", {method: "POST", body: lcCorpo()});
+  lcMostrarRemoto(r, false);
+}
+async function lcEnviar() {
+  if (!LC.lista.sessao.conectada) return lcModalConta();
+  if (!confirm(`Enviar a solução em ${LC.lang} para avaliação no LeetCode?`)) return;
+  lcEspera("Enviando ao LeetCode e aguardando a avaliação…");
+  const r = await api("/api/leetcode/enviar", {method: "POST", body: lcCorpo()});
+  lcMostrarRemoto(r, true);
+  if (!r.erro) { const d = await api(`/api/leetcode/problema?slug=${encodeURIComponent(LC.slug)}`); if (!d.erro) { LC.det.historico = d.historico; if (LC.aba === "hist") lcDesenharProblema(); } }
+}
+function lcMostrarRemoto(r, envio) {
+  if (r.erro) { $("#lc-res").innerHTML = `<div class="alerta bad">${esc(r.erro)}</div>`; if (r.sem_sessao) lcModalConta(); return; }
+  LC.ultimo = r;
+  const st = r.status || "?", aceito = st === "Accepted";
+  const erroTxt = r.full_compile_error || r.compile_error || r.full_runtime_error || r.runtime_error;
+  let h = `<div class="row" style="margin-bottom:8px"><span class="lc-status ${STATUS_COR(st)}">${esc(st)}</span>`;
+  if (envio && r.total_testcases) h += `<span class="sub" style="margin:0">${r.total_correct}/${r.total_testcases} testes</span>`;
+  if (r.link) h += `<a class="btn s" href="${esc(r.link)}" target="_blank">Ver no LeetCode</a>`;
+  if (!aceito || erroTxt) h += `<button class="btn s" onclick="lcIA('erro')">Explicar o erro (IA)</button>`;
+  h += `</div>`;
+  if (envio && aceito) h += `<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+      <div class="card"><div class="k">Tempo</div><div class="v">${esc(r.status_runtime || "?")}</div><span class="sub">melhor que ${Math.round(r.runtime_percentile || 0)}%</span></div>
+      <div class="card"><div class="k">Memória</div><div class="v">${esc(r.status_memory || "?")}</div><span class="sub">melhor que ${Math.round(r.memory_percentile || 0)}%</span></div></div>`;
+  if (erroTxt) h += `<pre class="bad">${esc(erroTxt)}</pre>`;
+  if (envio && !aceito && r.last_testcase) h += `<div class="lc-caso"><b>Caso que falhou</b><div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div><span class="sub">Entrada</span><pre>${esc(r.last_testcase)}</pre></div><div><span class="sub">Sua saída</span><pre>${esc(r.code_output ?? "")}</pre></div><div><span class="sub">Esperado</span><pre>${esc(r.expected_output ?? "")}</pre></div></div>
+      ${r.std_output ? `<span class="sub">print()</span><pre>${esc(r.std_output)}</pre>` : ""}</div>`;
+  if (!envio && Array.isArray(r.code_answer)) {
+    const ent = $("#lc-entrada").value.split("\n").filter(l => l.trim()), n = (JSON.parse(LC.det.problema.metaData || "{}").params || []).length || 1;
+    h += r.code_answer.map((a, i) => { const e = (r.expected_code_answer || [])[i]; const ok = e === undefined || a === e;
+      return `<div class="lc-caso"><b>Caso ${i + 1}</b> <span class="pill ${ok ? "ok" : "bad"}">${ok ? "confere" : "diferente"}</span>
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px"><div><span class="sub">Entrada</span><pre>${esc(ent.slice(i * n, i * n + n).join("\n"))}</pre></div>
+        <div><span class="sub">Sua saída</span><pre>${esc(a)}</pre></div><div><span class="sub">Esperado</span><pre>${esc(e ?? "")}</pre></div></div>
+        ${(r.std_output_list || [])[i] ? `<span class="sub">print()</span><pre>${esc(r.std_output_list[i])}</pre>` : ""}</div>`; }).join("");
+  }
+  if (r.github) h += r.github.ok ? `<div class="alerta" style="background:var(--ok-soft);border-color:var(--ok)">Publicado no GitHub. <a href="${esc(r.github.link)}" target="_blank">Abrir</a></div>`
+                                 : `<div class="alerta">GitHub: ${esc(r.github.msg)}</div>`;
+  if (envio && aceito) h += `<div class="row"><button class="btn" onclick="lcIA('revisao')">Revisar a solução (IA)</button></div>`;
+  $("#lc-res").innerHTML = h;
+}
+async function lcPublicar() {
+  await lcSalvar(); lcEspera("Publicando no GitHub (commit + push)…");
+  const r = await api("/api/leetcode/publicar", {method: "POST", body: {slug: LC.slug, lang: LC.lang}});
+  $("#lc-res").innerHTML = r.erro ? `<div class="alerta bad">${esc(r.erro)}</div>`
+    : r.ok ? `<div class="alerta" style="background:var(--ok-soft);border-color:var(--ok)">Publicado. <a href="${esc(r.link)}" target="_blank">Abrir no GitHub</a></div>`
+    : `<div class="alerta bad">${esc(r.msg)}</div>`;
+}
+async function lcIA(tipo, nivel = 1) {
+  const alvo = tipo === "dica" && $("#lc-ia") ? "#lc-ia" : "#lc-res";
+  const antes = alvo === "#lc-res" ? $("#lc-res").innerHTML : "";
+  $(alvo).innerHTML = antes + `<div class="sub" id="lc-ia-esp">Perguntando ao OmniRoute…</div>`;
+  const resultado = LC.ultimo ? JSON.stringify(LC.ultimo).slice(0, 3000) : "";
+  const r = await api("/api/leetcode/ia", {method: "POST", body: {slug: LC.slug, tipo, nivel, lang: LC.lang, codigo: LC.cm.getValue(), resultado}});
+  $("#lc-ia-esp")?.remove();
+  $(alvo).insertAdjacentHTML("beforeend", r.erro ? `<div class="alerta bad">${esc(r.erro)}</div>`
+    : `<div class="card md" style="margin-top:8px"><div class="sub" style="font-size:12px">${esc(r.combo)} · ${esc(r.modelo || "")}</div>${md(r.texto)}</div>`);
+}
+
+function lcModal(html) {
+  const f = document.createElement("div"); f.className = "modal-fundo"; f.innerHTML = `<div class="modal">${html}</div>`;
+  f.onclick = e => { if (e.target === f) f.remove(); }; document.body.appendChild(f); return f;
+}
+function lcModalConta() {
+  const s = LC.lista.sessao;
+  const m = lcModal(`<h3>Conectar sua conta do LeetCode</h3>
+    ${s.conectada ? `<p>Conectado como <b>${esc(s.usuario)}</b>. A sessão do LeetCode dura algumas semanas; quando expirar, repita os passos abaixo.</p>` : ""}
+    <p class="sub">O painel envia as soluções em seu nome usando os cookies da sua sessão. Eles ficam só neste computador, em <code>${esc(LC.lista.pasta)}/.cache</code>, fora do Git.</p>
+    <ol><li>Abra <a href="https://leetcode.com" target="_blank">leetcode.com</a> no seu navegador e faça login.</li>
+      <li>Aperte <kbd>F12</kbd> → aba <b>Application</b> (no Edge: <b>Aplicativo</b>) → <b>Cookies</b> → <code>https://leetcode.com</code>.</li>
+      <li>Copie o <b>Value</b> de <code>LEETCODE_SESSION</code> e de <code>csrftoken</code> e cole abaixo.</li></ol>
+    <label>LEETCODE_SESSION</label><input type="password" id="lc-c1" autocomplete="off">
+    <label>csrftoken</label><input type="password" id="lc-c2" autocomplete="off">
+    <div class="row" style="margin-top:14px;justify-content:space-between">
+      <span>${s.conectada ? `<button class="btn bad" id="lc-desc">Desconectar</button>` : ""}</span>
+      <span class="row"><button class="btn" id="lc-canc">Cancelar</button><button class="btn p" id="lc-con">Conectar</button></span></div>`);
+  m.querySelector("#lc-canc").onclick = () => m.remove();
+  m.querySelector("#lc-desc")?.addEventListener("click", async () => { await lcAcao("desconectar", {}, "Desconectado."); m.remove(); leetcode(); });
+  m.querySelector("#lc-con").onclick = async () => {
+    const b = m.querySelector("#lc-con"); b.disabled = true; b.textContent = "Verificando…";
+    const r = await lcAcao("conectar", {LEETCODE_SESSION: m.querySelector("#lc-c1").value, csrftoken: m.querySelector("#lc-c2").value});
+    b.disabled = false; b.textContent = "Conectar";
+    if (r) { toast("Conectado como " + r.usuario); m.remove(); leetcode(); }
+  };
+}
+function lcModalGit() {
+  const g = LC.lista.git, o = LC.lista.opcoes;
+  if (!g.git) { lcModal(`<h3>GitHub</h3><p>${esc(g.msg)}</p><p class="sub">Depois de instalar, feche e abra o painel.</p>`); return; }
+  const m = lcModal(`<h3>Publicar no GitHub</h3>
+    <ol><li>Crie um repositório <b>vazio</b> em <a href="https://github.com/new" target="_blank">github.com/new</a> (ex.: <code>leetcode</code>, sem README).</li>
+      <li>Cole o endereço dele abaixo. A pasta <code>${esc(LC.lista.pasta)}</code> vira o repositório; só vão para o GitHub as suas soluções, as anotações e um README com a lista de resolvidos (o enunciado do LeetCode não é publicado).</li>
+      <li>No primeiro envio o Git pode abrir a janela de login do GitHub.</li></ol>
+    <label>Endereço do repositório</label><input id="lc-g1" value="${esc(g.remoto || "")}" placeholder="https://github.com/seu-usuario/leetcode.git">
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px"><div><label>Seu nome no git</label><input id="lc-g2" value="${esc(g.nome || "")}" placeholder="Seu Nome"></div>
+      <div><label>Seu e-mail do GitHub</label><input id="lc-g3" value="${esc(g.email || "")}" placeholder="o e-mail da sua conta do GitHub"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="lc-g4" style="width:auto" ${o.publicar_ao_aceitar ? "checked" : ""}> Publicar automaticamente quando uma solução for aceita</label>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="lc-gc">Cancelar</button><button class="btn p" id="lc-gs">Salvar</button></div>`);
+  m.querySelector("#lc-gc").onclick = () => m.remove();
+  m.querySelector("#lc-gs").onclick = async () => {
+    await lcAcao("opcoes", {publicar_ao_aceitar: m.querySelector("#lc-g4").checked});
+    const r = await lcAcao("git", {url: m.querySelector("#lc-g1").value, nome: m.querySelector("#lc-g2").value, email: m.querySelector("#lc-g3").value});
+    if (r) { toast(r.msg === "pronto" ? "GitHub configurado." : r.msg, 6000); m.remove(); leetcode(); }
+  };
+}
+
+rota();
+</script>
+</body>
+</html>

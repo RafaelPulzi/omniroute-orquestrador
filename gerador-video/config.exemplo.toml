@@ -1,0 +1,29 @@
+# Copie para config.toml e ajuste. Chaves secretas ficam no .env da raiz, nunca aqui.
+
+[omniroute]
+base_url = "http://localhost:20128"
+variavel_chave = "OMNIROUTE_API_KEY"     # nome da variável (lida do .env)
+
+[sessoes]                                # nomes das sessões (combos) importadas
+roteiro   = "conteudo/roteiro-video"
+revisor   = "conteudo/revisor"
+curadoria = "conteudo/curadoria"
+imagem    = "midia/imagem"               # a rota de imagens não aceita sessões: o script tenta os modelos abaixo
+
+[voz]
+motor = "edge"                           # "edge" (grátis, sem chave) ou "omniroute"
+voz_edge = "pt-BR-FranciscaNeural"       # outras: pt-BR-AntonioNeural, en-US-JennyNeural, es-ES-ElviraNeural
+velocidade = "+5%"
+modelo_omniroute = "gemini/gemini-2.5-flash-preview-tts"   # só se motor = "omniroute"
+voz_omniroute = "Kore"
+
+[video]
+pasta_saida   = "saida"                  # relativo a gerador-video/ (fica fora do Git)
+pasta_clipes  = ""                       # seus vídeos/fotos (ou de bancos com licença livre)
+pasta_musicas = ""                       # .mp3 com licença de uso (YouTube Audio Library, Pixabay Music)
+volume_musica = 0.14
+fonte = ""                               # vazio = procura Segoe UI Bold / Arial / DejaVu
+
+[threads]
+variavel_token = "THREADS_TOKEN"         # lida do .env (opcional)
+user_id = "me"

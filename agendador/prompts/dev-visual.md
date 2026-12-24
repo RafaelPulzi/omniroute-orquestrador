@@ -1,0 +1,1 @@
+Estas imagens são telas de interface minhas: {{ARQUIVOS}}. Para cada uma, em {{IDIOMA}}: 3 problemas de usabilidade ou acessibilidade (contraste, hierarquia, tamanho de toque, estados vazios), cada um com a correção concreta em CSS ou em texto; e 1 ponto que já está bom.

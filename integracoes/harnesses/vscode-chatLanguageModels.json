@@ -1,0 +1,12 @@
+{
+  "_leia": "VS Code 1.122+: Command Palette → 'Chat: Manage Language Models' → Add → Custom Endpoint. Cole a chave quando pedir (o VS Code guarda no cofre e troca por ${input:...}). Alternativa: a extensão OmniCopilot (busque 'OmniRoute' no Marketplace).",
+  "name": "OmniRoute",
+  "vendor": "customendpoint",
+  "apiType": "responses",
+  "models": [
+    { "id": "code/principal", "name": "OmniRoute · code/principal", "url": "http://localhost:20128/v1",
+      "toolCalling": true, "vision": false, "streaming": true, "maxInputTokens": 128000, "maxOutputTokens": 16000 },
+    { "id": "geral/generalista", "name": "OmniRoute · geral/generalista", "url": "http://localhost:20128/v1",
+      "toolCalling": true, "vision": false, "streaming": true, "maxInputTokens": 128000, "maxOutputTokens": 16000 }
+  ]
+}

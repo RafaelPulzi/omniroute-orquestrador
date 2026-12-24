@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "_leia": "Copie para ~/.config/opencode/opencode.json (ou opencode.json na raiz do seu projeto). A chave vem da variável OMNIROUTE_API_KEY. Versões novas do OpenCode também aceitam o formato 'providers'/'package'/'settings' (veja docs/HARNESSES.md); o jeito mais fácil é `omniroute configure opencode`.",
+  "model": "omniroute/code/principal",
+  "small_model": "omniroute/code/rapido",
+  "provider": {
+    "omniroute": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "OmniRoute (local)",
+      "options": {
+        "baseURL": "http://localhost:20128/v1",
+        "apiKey": "{env:OMNIROUTE_API_KEY}"
+      },
+      "models": {
+        "code/principal": { "name": "OmniRoute · code/principal" },
+        "code/rapido": { "name": "OmniRoute · code/rapido" },
+        "puzzle/agente": { "name": "OmniRoute · puzzle/agente" },
+        "geral/generalista": { "name": "OmniRoute · geral/generalista" }
+      }
+    }
+  }
+}

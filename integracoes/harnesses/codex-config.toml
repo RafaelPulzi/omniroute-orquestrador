@@ -1,0 +1,14 @@
+# Adicione ao ~/.codex/config.toml (provedores só valem na configuração do usuário, não na do projeto).
+# Depois: export OMNIROUTE_API_KEY=...   e   codex --profile omniroute
+# Mais fácil ainda: `omniroute configure codex` (escreve isto por você) ou `omniroute run codex --model code/principal`.
+
+[model_providers.omniroute]
+name = "OmniRoute (local)"
+base_url = "http://localhost:20128/v1"
+env_key = "OMNIROUTE_API_KEY"
+wire_api = "responses"          # o Codex exige a API Responses em provedores próprios; o OmniRoute a oferece em /v1
+stream_idle_timeout_ms = 600000 # sessões fusion/pipeline podem demorar alguns minutos
+
+# Perfil: salve as duas linhas abaixo em ~/.codex/omniroute.config.toml
+# model_provider = "omniroute"
+# model = "code/principal"

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "omniroute": {
+      "command": "node",
+      "args": ["CAMINHO/ABSOLUTO/PARA/omniroute-orquestrador/integracoes/mcp/omniroute-mcp.mjs"],
+      "env": {
+        "OMNIROUTE_BASE_URL": "http://localhost:20128",
+        "OMNIROUTE_API_KEY": "COLE_AQUI_UMA_CHAVE_DO_OMNIROUTE_COM_ESCOPO_mcp"
+      }
+    }
+  }
+}

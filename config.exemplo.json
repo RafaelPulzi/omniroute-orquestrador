@@ -1,0 +1,123 @@
+{
+  "_leia": "Copie este arquivo para config.json e edite à vontade. Chaves que você apagar do config.json voltam com o valor deste exemplo.",
+
+  "omniroute": {
+    "base_url": "http://localhost:20128",
+    "ligar_automaticamente": true
+  },
+
+  "painel": { "porta": 20130 },
+
+  "pastas": {
+    "_leia": "Caminhos relativos são contados a partir da pasta do projeto. 'workspace' guarda tudo o que é gerado (fica fora do Git).",
+    "workspace": "./workspace",
+    "leetcode": "",
+    "repos": ""
+  },
+
+  "perfil": {
+    "_leia": "Entra nos prompts como {{OBJETIVO}}, {{AREA}}, {{NIVEL}} e {{IDIOMA}}. Troque pelo seu objetivo.",
+    "objetivo": "conseguir uma vaga de desenvolvedor(a) júnior",
+    "area": "Desenvolvimento de software (Backend e Dados)",
+    "nivel": "júnior",
+    "idioma": "português do Brasil"
+  },
+
+  "jobs": {
+    "_leia": "Liga/desliga cada rotina diária. 'horario' é usado por scripts/agendar.py (Agendador do Windows ou cron).",
+    "pesquisa":   { "ativo": true,  "horario": "07:13" },
+    "carreira":   { "ativo": true,  "horario": "07:43" },
+    "dev":        { "ativo": true,  "horario": "08:13" },
+    "conteudo":   { "ativo": true,  "horario": "08:43" },
+    "lote":       { "ativo": true,  "horario": "09:43" },
+    "personalizados": { "ativo": true, "horario": "09:58" },
+    "consolidar": { "ativo": true,  "horario": "10:13" }
+  },
+
+  "usar_claude_code": "auto",
+  "_usar_claude_code": "auto = usa o Claude Code (claude -p) se estiver instalado; nunca = só a API do OmniRoute; sempre = exige o Claude Code",
+  "claude_code_contexto_tokens": 128000,
+
+  "pausa_entre_chamadas_s": 8,
+  "parar_sessao_apos_429": true,
+
+  "limites_dia": {
+    "_leia": "Máximo de chamadas por dia por sessão, para não estourar cotas gratuitas.",
+    "code/rapido": 20,
+    "code/principal": 3,
+    "puzzle/conselho": 1,
+    "puzzle/pipeline": 2,
+    "puzzle/agente": 1,
+    "geral/generalista": 6,
+    "research/contexto-longo": 4,
+    "frontend/visual": 3,
+    "lote/gratuito": 25,
+    "conteudo/curadoria": 2,
+    "conteudo/roteiro-video": 2,
+    "conteudo/post-texto": 2,
+    "conteudo/revisor": 4,
+    "carreira/post-tecnico": 1,
+    "carreira/estudo-guiado": 2,
+    "midia/imagem": 8
+  },
+
+  "timeouts_s": { "padrao": 600, "puzzle/conselho": 900, "carreira/estudo-guiado": 600, "puzzle/agente": 900 },
+
+  "carreira": {
+    "temas_por_dia": {
+      "seg": "SQL (joins, window functions, CTE, plano de execução)",
+      "ter": "Estruturas de dados e algoritmos em Python",
+      "qua": "Docker e Docker Compose (imagens, volumes, redes)",
+      "qui": "APIs REST (HTTP, autenticação, paginação, testes)",
+      "sex": "Python para backend (tipagem, pytest, boas práticas)",
+      "sab": "Arquitetura e modelagem de dados (filas, cache, idempotência)",
+      "dom": "Revisão da semana + simulação de entrevista"
+    },
+    "post_de_pr": true
+  },
+
+  "dev": {
+    "temas_por_dia": {
+      "seg": "arrays e hash map", "ter": "strings e two pointers", "qua": "árvores e grafos",
+      "qui": "programação dinâmica básica", "sex": "SQL analítico (window functions)",
+      "sab": "design de sistema pequeno (rate limiter, fila, cache)", "dom": "revisão de erros da semana"
+    },
+    "dias_conselho": ["ter", "sab"],
+    "dias_agente": ["sex"],
+    "_repos_revisao": "Nomes de pastas dentro de pastas.repos (ou caminhos absolutos) que o job dev revisa em rodízio. Vazio = pula.",
+    "repos_revisao": []
+  },
+
+  "conteudo": {
+    "_leia": "Rotina de ideias -> posts -> revisão -> roteiro de vídeo. O estilo também está nas sessões conteudo/* (sessoes/combos.json).",
+    "estilo": "#hopecore: esperança concreta, gentileza do dia a dia, pequenas vitórias e recomeços. Tom caloroso e sincero, nunca piegas.",
+    "temas": ["recomeços", "gentileza entre vizinhos", "pequenas vitórias", "gratidão no dia a dia", "cuidar de si sem culpa"],
+    "dias_video": ["ter", "sex"],
+    "roteiro_diario": true
+  },
+
+  "pesquisa": { "max_arquivos_dia": 5 },
+  "lote": { "max_tarefas_dia": 15 },
+
+  "saude": {
+    "leve": ["code/rapido", "code/principal", "geral/generalista", "research/contexto-longo",
+             "lote/gratuito", "conteudo/post-texto", "conteudo/revisor", "conteudo/curadoria", "frontend/visual"],
+    "pesada": ["puzzle/conselho", "puzzle/pipeline", "puzzle/agente", "carreira/estudo-guiado",
+               "carreira/post-tecnico", "conteudo/roteiro-video"],
+    "dia_pesada": "dom"
+  },
+
+  "modelos_imagem": ["pollinations/flux", "gemini/gemini-3.1-flash-image-preview"],
+
+  "jobs_personalizados": [
+    {
+      "_leia": "Exemplo de rotina sem código: roda a sessão com o prompt de agendador/prompts/<prompt>.md e salva em relatorios/<dia>/<nome>.md",
+      "nome": "ingles",
+      "ativo": false,
+      "sessao": "geral/generalista",
+      "prompt": "exemplo-personalizado",
+      "dias": ["seg", "qua", "sex"],
+      "variaveis": { "TEMA": "inglês técnico para entrevistas" }
+    }
+  ]
+}

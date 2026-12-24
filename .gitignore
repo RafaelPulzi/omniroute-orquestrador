@@ -1,0 +1,23 @@
+# --- pessoal: nunca vai para o Git ---
+.env
+config.json
+objetivos-semana.md
+workspace/
+*.local.json
+.claude/
+
+# --- gerado pelo painel / scripts ---
+painel/backups/
+painel/historico-alteracoes.jsonl
+sessoes/backups/
+gerador-video/config.toml
+gerador-video/saida/
+
+# --- Python / sistema ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+.DS_Store
+Thumbs.db

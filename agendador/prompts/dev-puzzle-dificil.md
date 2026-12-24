@@ -1,0 +1,1 @@
+Problema DIFÍCIL sobre {{TEMA}}, nível de entrevista avançado. Entregue: enunciado, a ideia-chave em 3 linhas, duas abordagens diferentes com trade-offs, código Python da melhor, complexidade e os pontos em que as abordagens do painel divergem (se divergirem). Português do Brasil.

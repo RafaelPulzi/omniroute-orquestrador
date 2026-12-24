@@ -1,0 +1,12 @@
+{
+  "_leia": "Copie para <seu-projeto>/.claude/settings.local.json para que o Claude Code, NAQUELA pasta, use o OmniRoute. Esse arquivo guarda a chave: nunca faça commit dele.",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_AUTH_TOKEN": "COLE_AQUI_A_CHAVE_DO_OMNIROUTE",
+    "ANTHROPIC_MODEL": "code/principal",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "code/principal",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "puzzle/agente",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "code/rapido",
+    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "128000"
+  }
+}

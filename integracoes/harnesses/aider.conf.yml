@@ -1,0 +1,7 @@
+# Copie para ~/.aider.conf.yml (ou .aider.conf.yml na raiz do projeto).
+# A chave fica na variável de ambiente OPENAI_API_KEY (= sua chave do OmniRoute), nunca neste arquivo.
+# O prefixo "openai/" diz ao Aider para usar o endpoint compatível com OpenAI abaixo.
+openai-api-base: http://localhost:20128/v1
+model: openai/code/principal
+weak-model: openai/code/rapido
+editor-model: openai/code/principal

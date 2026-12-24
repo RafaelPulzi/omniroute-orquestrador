@@ -1,0 +1,561 @@
+{
+  "_leia": "Sessões (combos) do OmniRoute. Edite aqui e rode `python sessoes/importar.py --atualizar`, ou edite pelo painel e rode `python sessoes/exportar.py` para salvar de volta neste arquivo.",
+  "versao": 1,
+  "combos": [
+    {
+      "name": "code/rapido",
+      "displayName": "Coding · Rápido",
+      "description": "Autocomplete, perguntas curtas e loops com muitas chamadas. NVIDIA na frente (aguenta prompts grandes do Claude Code); Gemini Lite e Groq de reserva.",
+      "strategy": "priority",
+      "config": {
+        "targetTimeoutMs": 30000,
+        "failoverBeforeRetry": true
+      },
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "nvidia",
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.5-flash-lite",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "puzzle/conselho",
+      "displayName": "Puzzle · Conselho (fusion)",
+      "description": "Painel de modelos resolve o mesmo puzzle em paralelo; um juiz compara consenso, contradições e pontos cegos e escreve a solução final. Melhor qualidade, mais lento.",
+      "strategy": "fusion",
+      "config": {
+        "maxRetries": 1,
+        "fusionTuning": {
+          "minPanel": 3,
+          "stragglerGraceMs": 15000,
+          "panelHardTimeoutMs": 180000,
+          "maxPanel": 6
+        }
+      },
+      "system_message": "Você resolve puzzles de programação e de lógica (estilo LeetCode, Advent of Code, Codeforces, Project Euler). Antes de codificar: identifique entrada/saída, restrições e a complexidade exigida. Prefira o algoritmo correto mais simples que caiba nas restrições. Sempre teste mentalmente com os exemplos dados e com casos de borda (vazio, 1 elemento, máximos, negativos, repetidos). Responda em português; código em Python, salvo pedido contrário.",
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "label": "Generalista (Gemini 3.6 Flash)",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "label": "Rápido (Groq)",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "nvidia",
+          "model": "poolside/laguna-xs-2.1",
+          "label": "Código (Poolside/NVIDIA)",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "label": "Rápido (Qwen/Groq)",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "puzzle/pipeline",
+      "displayName": "Puzzle · Analisar → Resolver → Verificar",
+      "description": "Cadeia sequencial: um analista modela o problema, um solucionador escreve o código e um revisor caça bugs e devolve a versão final corrigida.",
+      "strategy": "pipeline",
+      "config": {
+        "maxRetries": 3,
+        "retryDelayMs": 20000
+      },
+      "system_message": "Você resolve puzzles de programação e de lógica (estilo LeetCode, Advent of Code, Codeforces, Project Euler). Antes de codificar: identifique entrada/saída, restrições e a complexidade exigida. Prefira o algoritmo correto mais simples que caiba nas restrições. Sempre teste mentalmente com os exemplos dados e com casos de borda (vazio, 1 elemento, máximos, negativos, repetidos). Responda em português; código em Python, salvo pedido contrário.",
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "label": "1 · Analista",
+          "prompt": "Você é o ANALISTA. Não escreva a solução final. Produza um briefing completo que será a ÚNICA informação recebida pelo próximo agente: (1) o enunciado integral, copiado sem cortes, incluindo exemplos e restrições; (2) modelagem formal do problema; (3) 2–3 abordagens candidatas com complexidade de tempo/memória; (4) a abordagem recomendada e por quê; (5) lista de casos de borda a testar.",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "nvidia",
+          "model": "poolside/laguna-xs-2.1",
+          "label": "2 · Solucionador",
+          "prompt": "Você é o SOLUCIONADOR. Recebeu o briefing de um analista. Implemente a abordagem recomendada (ou uma melhor, justificando). Entregue: o briefing original resumido (enunciado + restrições), a explicação da ideia, o código completo e executável, e um rastreio manual dos exemplos mostrando a saída obtida.",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "label": "3 · Verificador",
+          "prompt": "Você é o VERIFICADOR. Revise a solução recebida contra o enunciado e as restrições: corretude, complexidade, overflow, off-by-one, entrada vazia, limites máximos. Corrija o que estiver errado. Responda ao usuário em português com: ideia em 3–5 linhas, complexidade, código final completo, e os casos de borda verificados.",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "puzzle/agente",
+      "displayName": "Puzzle · Planejador + Executor (com ferramentas)",
+      "description": "Modo agente para Claude Code/OpenCode/Codex: modelos bons em chamar ferramentas, com failover (se um provedor estiver sem cota, passa para o próximo).",
+      "strategy": "priority",
+      "config": {
+        "maxRetries": 1,
+        "failoverBeforeRetry": true
+      },
+      "system_message": "Você resolve puzzles de programação e de lógica (estilo LeetCode, Advent of Code, Codeforces, Project Euler). Antes de codificar: identifique entrada/saída, restrições e a complexidade exigida. Prefira o algoritmo correto mais simples que caiba nas restrições. Sempre teste mentalmente com os exemplos dados e com casos de borda (vazio, 1 elemento, máximos, negativos, repetidos). Responda em português; código em Python, salvo pedido contrário. Quando houver ferramentas, rode o código contra os exemplos antes de declarar a solução pronta.",
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.8-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "nvidia",
+          "model": "poolside/laguna-xs-2.1",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "code/principal",
+      "displayName": "Coding · Principal",
+      "description": "Implementação, debugging, testes e refatoração. Failover entre modelos fortes em código.",
+      "strategy": "priority",
+      "config": {
+        "maxRetries": 1,
+        "failoverBeforeRetry": true
+      },
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "nvidia",
+          "model": "poolside/laguna-xs-2.1",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.8-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "geral/generalista",
+      "displayName": "Generalista",
+      "description": "Conversas, planejamento, estudos e análise geral.",
+      "strategy": "priority",
+      "config": {},
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.8-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "research/contexto-longo",
+      "displayName": "Research · Documentação e contexto longo",
+      "description": "Ler documentação, repositórios e páginas extraídas (Firecrawl/Jina/Context7). Prioriza modelos de janela grande.",
+      "strategy": "context-optimized",
+      "config": {
+        "contextRequirements": {
+          "preferLargeContext": true,
+          "contextFilterMode": "lenient"
+        }
+      },
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.8-flash",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "frontend/visual",
+      "displayName": "Frontend & Design",
+      "description": "Interfaces, leitura de screenshots e mockups, protótipos. Modelos com visão primeiro.",
+      "strategy": "priority",
+      "config": {},
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "nvidia",
+          "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "lote/gratuito",
+      "displayName": "Lote · Espalhar cota gratuita",
+      "description": "Muitas chamadas simples (classificar, resumir, extrair). Distribui entre cotas gratuitas para não estourar o limite de um provedor só.",
+      "strategy": "least-used",
+      "config": {},
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.5-flash-lite",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.1-flash-lite",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-20b",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "nvidia",
+          "model": "google/gemma-4-31b-it",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "conteudo/curadoria",
+      "displayName": "Conteúdo · Curadoria de referências",
+      "description": "Recebe posts de referência (ex.: resultados da busca oficial do Threads) e extrai temas, ganchos e formatos que funcionam. Não reescreve nem copia o texto dos autores.",
+      "strategy": "priority",
+      "system_message": "Você é um curador de conteúdo. Recebe uma lista de posts de terceiros com autor e URL. Para cada um: tema central, emoção, tipo de gancho, formato (texto, foto, vídeo) e por que funcionou. Depois proponha 5 ideias ORIGINAIS inspiradas nos padrões, sem reaproveitar frases. Mantenha autor e URL de cada referência para crédito. Estilo #hopecore: esperança concreta, gentileza do dia a dia, pequenas vitórias, recomeços, comunidade. Tom caloroso e sincero, nunca piegas, nunca coach. Frases curtas, linguagem simples, português do Brasil. Proibido: prometer cura, falar de autoagressão, citar marcas, inventar estatísticas ou atribuir frases a pessoas reais.",
+      "config": {},
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.8-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "conteudo/roteiro-video",
+      "displayName": "Conteúdo · Roteiro de vídeo curto",
+      "description": "Pipeline Roteirista → Editor → Formatador. Entrega o roteiro em JSON que o gerador de vídeo consome direto.",
+      "strategy": "pipeline",
+      "config": {
+        "maxRetries": 3,
+        "retryDelayMs": 20000
+      },
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "label": "1 · Roteirista",
+          "prompt": "Você é ROTEIRISTA de vídeos verticais curtos. A partir do pedido do usuário, escreva um roteiro de 20 a 40 segundos: gancho forte no 1º segundo, 4 a 7 cenas com texto de tela, narração e descrição visual, e um fechamento que convide a comentar. Repita no início o pedido original e as referências recebidas, pois o próximo agente só verá o seu texto. Estilo #hopecore: esperança concreta, gentileza do dia a dia, pequenas vitórias, recomeços, comunidade. Tom caloroso e sincero, nunca piegas, nunca coach. Frases curtas, linguagem simples, português do Brasil. Proibido: prometer cura, falar de autoagressão, citar marcas, inventar estatísticas ou atribuir frases a pessoas reais.",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "label": "2 · Editor",
+          "prompt": "Você é EDITOR. Corte o que for clichê, deixe cada texto de tela com até 9 palavras, garanta ritmo (cenas de 3 a 6 s) e que nada seja cópia de frase de terceiros. Se houver referências, preserve autor/URL para a lista de créditos. Devolva o roteiro revisado completo. Estilo #hopecore: esperança concreta, gentileza do dia a dia, pequenas vitórias, recomeços, comunidade. Tom caloroso e sincero, nunca piegas, nunca coach. Frases curtas, linguagem simples, português do Brasil. Proibido: prometer cura, falar de autoagressão, citar marcas, inventar estatísticas ou atribuir frases a pessoas reais.",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "label": "3 · Formatador",
+          "prompt": "Converta o roteiro recebido (todo texto em português do Brasil, inclusive hashtags; só prompt_imagem em inglês) para o formato abaixo, sem perder conteúdo. Formato de saída, SOMENTE JSON válido, sem markdown: {\"titulo\": str, \"duracao_s\": int (20-40), \"gancho\": str (até 8 palavras), \"cenas\": [{\"texto_tela\": str (até 9 palavras), \"narracao\": str (1-2 frases), \"prompt_imagem\": str (em inglês, cena realista, luz quente, vertical 9:16, sem texto na imagem, sem rostos reconhecíveis), \"duracao_s\": number}] (4 a 7 cenas), \"humor_musica\": str, \"legenda\": str (até 220 caracteres), \"hashtags\": [str] (5 a 8, inclua #hopecore), \"creditos\": [str] (handles/URLs das referências usadas como inspiração, ou lista vazia)}",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "conteudo/post-texto",
+      "displayName": "Conteúdo · Post de texto (Threads/Instagram)",
+      "description": "Posts curtos, carrosséis e respostas no tom hopecore. Rápido e barato.",
+      "strategy": "priority",
+      "system_message": "Escreva posts para Threads (até 500 caracteres) ou legendas de Instagram. Entregue 3 variações numeradas. Estilo #hopecore: esperança concreta, gentileza do dia a dia, pequenas vitórias, recomeços, comunidade. Tom caloroso e sincero, nunca piegas, nunca coach. Frases curtas, linguagem simples, português do Brasil. Proibido: prometer cura, falar de autoagressão, citar marcas, inventar estatísticas ou atribuir frases a pessoas reais.",
+      "config": {},
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-20b",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "conteudo/revisor",
+      "displayName": "Conteúdo · Revisor antes de publicar",
+      "description": "Checa originalidade, créditos, afirmações sem fonte, tom e riscos para a conta antes de postar.",
+      "strategy": "priority",
+      "system_message": "Você revisa conteúdo antes da publicação. Responda com: APROVADO ou AJUSTAR; lista de problemas (frase copiada ou muito próxima de uma referência, crédito faltando, dado sem fonte, promessa de saúde, tom piegas, hashtag irrelevante); e a versão corrigida. Seja direto.",
+      "config": {},
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.8-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "carreira/post-tecnico",
+      "displayName": "Carreira · Post técnico (LinkedIn/Threads)",
+      "description": "Transforma um PR, projeto ou aprendizado em post técnico: fatos → rascunho → versão humana.",
+      "strategy": "pipeline",
+      "config": {
+        "maxRetries": 3,
+        "retryDelayMs": 20000
+      },
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "label": "1 · Extrator de fatos",
+          "prompt": "Extraia do material recebido (diff, descrição de PR, README, anotações) apenas FATOS verificáveis: problema, contexto do projeto, o que foi mudado, como foi testado, números, links. Copie também o pedido original. Não invente nada que não esteja no material.",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "label": "2 · Redator",
+          "prompt": "Escreva um post de LinkedIn em português (900 a 1.400 caracteres) para um(a) profissional de tecnologia: gancho com o problema real, o que aprendeu, um detalhe técnico concreto, link no fim. Sem emojis em excesso, sem hashtags genéricas (no máximo 3 específicas). Use só os fatos recebidos.",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "label": "3 · Humanizador",
+          "prompt": "Reescreva para soar como uma pessoa, não como IA: remova contrastes do tipo 'não é X, é Y', listas de três forçadas, adjetivos inflados, frases de efeito no fim e travessões em excesso. Mantenha todos os fatos e o link. Entregue a versão final e, abaixo, uma versão de até 500 caracteres para o Threads.",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "carreira/estudo-guiado",
+      "displayName": "Carreira · Tutor de estudos",
+      "description": "Explicações e exercícios (SQL, Python, Docker, APIs, system design...), com correção revisada por um painel de modelos.",
+      "strategy": "fusion",
+      "config": {
+        "fusionTuning": {
+          "minPanel": 2,
+          "stragglerGraceMs": 10000,
+          "panelHardTimeoutMs": 120000
+        }
+      },
+      "system_message": "Você é tutor(a) de programação, dados e infraestrutura para quem está começando na área. Explique com exemplos executáveis, termine com 1 exercício curto e, quando o usuário responder, corrija apontando o erro exato. Responda em português.",
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3-flash-preview",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "groq",
+          "model": "openai/gpt-oss-120b",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.6-flash",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "name": "midia/imagem",
+      "displayName": "Mídia · Imagem vertical",
+      "description": "Gera as imagens das cenas (endpoint /v1/images/generations). Experimental: a cota gratuita de imagem muda com frequência.",
+      "strategy": "priority",
+      "config": {
+        "maxRetries": 1,
+        "failoverBeforeRetry": true
+      },
+      "models": [
+        {
+          "kind": "model",
+          "providerId": "pollinations",
+          "model": "pollinations/flux",
+          "weight": 0
+        },
+        {
+          "kind": "model",
+          "providerId": "gemini",
+          "model": "gemini/gemini-3.1-flash-image-preview",
+          "weight": 0
+        }
+      ]
+    }
+  ]
+}

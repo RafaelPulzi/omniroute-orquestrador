@@ -1,0 +1,16 @@
+{
+  "_leia": "Trecho para o settings.json do Zed (Ctrl+, → Open Settings). A chave vai na variável OMNIROUTE_API_KEY (Zed gera o nome a partir do id do provedor).",
+  "language_models": {
+    "openai_compatible": {
+      "OmniRoute": {
+        "api_url": "http://localhost:20128/v1",
+        "available_models": [
+          { "name": "code/principal", "display_name": "OmniRoute · code/principal", "max_tokens": 128000,
+            "capabilities": { "tools": true, "images": false, "parallel_tool_calls": false, "prompt_cache_key": false } },
+          { "name": "code/rapido", "display_name": "OmniRoute · code/rapido", "max_tokens": 128000,
+            "capabilities": { "tools": true, "images": false, "parallel_tool_calls": false, "prompt_cache_key": false } }
+        ]
+      }
+    }
+  }
+}
